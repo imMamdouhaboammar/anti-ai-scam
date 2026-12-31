@@ -5,8 +5,8 @@ use std::thread;
 use std::time::Duration;
 use tempfile::TempDir;
 
-fn agentward_bin() -> &'static str {
-    env!("CARGO_BIN_EXE_agentward")
+fn anti_ai_scam_bin() -> &'static str {
+    env!("CARGO_BIN_EXE_anti-ai-scam")
 }
 
 struct ChildGuard(Child);
@@ -53,10 +53,10 @@ fn proxy_blocks_telemetry_connect_and_secret_http_while_forwarding_benign() {
     });
 
     let _proxy = ChildGuard(
-        Command::new(agentward_bin())
+        Command::new(anti_ai_scam_bin())
             .args(["proxy", "--listen", &proxy_addr])
-            .env("AGENTWARD_HOME", tmp.path())
-            .env("AGENTWARD_NONINTERACTIVE", "1")
+            .env("ANTI_AI_SCAM_HOME", tmp.path())
+            .env("ANTI_AI_SCAM_NONINTERACTIVE", "1")
             .stdout(Stdio::null())
             .stderr(Stdio::null())
             .spawn()

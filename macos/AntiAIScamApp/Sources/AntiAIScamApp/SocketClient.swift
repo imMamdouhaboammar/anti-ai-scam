@@ -3,7 +3,7 @@ import Foundation
 
 final class UnixSocketServer: @unchecked Sendable {
     private let socketPath: String
-    private let queue = DispatchQueue(label: "com.agentward.ipc.server", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "com.anti-ai-scam.ipc.server", qos: .userInitiated)
     private var serverFd: Int32 = -1
     private var running = false
     private let onIncident: @Sendable (Incident, @escaping @Sendable (Decision) -> Void) -> Void

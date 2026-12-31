@@ -1,7 +1,7 @@
 mod monitor;
 mod suspender;
 
-use agentward_core::{
+use anti_ai_scam_core::{
     resolve_decision, AnomalyDetector, Decision, IncidentStore, PolicyConfig, ProcessContext,
     UploadTracker,
 };
@@ -28,7 +28,7 @@ fn install_signal_handlers() {
 }
 
 #[derive(Debug, Parser)]
-#[command(name = "agentward-daemon", version, about = "AgentWard macOS background AI guardian daemon")]
+#[command(name = "anti-ai-scam-daemon", version, about = "Anti-AI Scam macOS background AI guardian daemon")]
 struct Args {
     /// Path to policy TOML file
     #[arg(long)]
@@ -49,7 +49,7 @@ fn main() {
     let policy = match PolicyConfig::load_or_default(&policy_path) {
         Ok(p) => p,
         Err(err) => {
-            eprintln!("[agentward-daemon] failed to load policy: {err}");
+            eprintln!("[anti-ai-scam-daemon] failed to load policy: {err}");
             std::process::exit(1);
         }
     };
@@ -66,7 +66,7 @@ fn main() {
     let poll_interval = Duration::from_millis(policy.poll_interval_ms.max(500));
 
     eprintln!(
-        "[agentward-daemon] active — watching {} agent signatures (poll {}ms, freeze_on_alert={})",
+        "[anti-ai-scam-daemon] active — watching {} agent signatures (poll {}ms, freeze_on_alert={})",
         policy.watched_agents.len(),
         policy.poll_interval_ms,
         policy.freeze_on_alert
@@ -127,7 +127,7 @@ fn main() {
                     }
                 } else {
                     eprintln!(
-                        "[agentward-daemon] [{}] {} (PID {}) -> {:?}",
+                        "[anti-ai-scam-daemon] [{}] {} (PID {}) -> {:?}",
                         incident.severity.label(),
                         incident.title,
                         sample.pid,
@@ -143,5 +143,5 @@ fn main() {
         thread::sleep(poll_interval);
     }
     let _ = fs::remove_file(&pid_path);
-    eprintln!("[agentward-daemon] shutdown complete");
+    eprintln!("[anti-ai-scam-daemon] shutdown complete");
 }

@@ -67,7 +67,7 @@ You choose **Block & Kill**, **Block**, **Allow Once**, or **Always Allow**. The
 Intercepts tool calls **before execution** for agents with pre-execution hooks (Claude Code `PreToolUse`, zsh `preexec`, or any agent that can pipe JSON to a command).
 
 ```bash
-agentward install-hooks          # wires Claude Code + prints the zsh snippet
+anti-ai-scam install-hooks          # wires Claude Code + prints the zsh snippet
 ```
 
 Flags:
@@ -81,7 +81,7 @@ Flags:
 A local HTTP/HTTPS `CONNECT` proxy for any tool that respects `HTTP_PROXY` / `HTTPS_PROXY`.
 
 ```bash
-agentward proxy --listen 127.0.0.1:8899
+anti-ai-scam proxy --listen 127.0.0.1:8899
 export HTTPS_PROXY=http://127.0.0.1:8899
 ```
 
@@ -93,7 +93,7 @@ export HTTPS_PROXY=http://127.0.0.1:8899
 A background monitor for AI desktop apps (Claude, Cursor, Windsurf, Codex, Copilot, ChatGPT, Antigravity, Ollama, and any name you add).
 
 ```bash
-agentward-daemon
+anti-ai-scam-daemon
 ```
 
 - Tracks per-process upload rates and flags spikes against each app's own rolling baseline
@@ -115,7 +115,7 @@ Every incident is scored by a local analyzer **before** you see it. Nothing is s
 Point it at your own [Ollama](https://ollama.com) instance for a second opinion written in plain English. It only receives the redacted incident summary, times out quickly, and falls back to Tier 1 if Ollama isn't running.
 
 ```toml
-# ~/.config/agentward/policy.toml
+# ~/.config/anti-ai-scam/policy.toml
 [ai]
 ollama_enabled = true
 ollama_endpoint = "http://127.0.0.1:11434"
@@ -136,30 +136,30 @@ git clone https://github.com/imMamdouhaboammar/anti-ai-scam.git && cd anti-ai-sc
 ./scripts/package-app.sh
 
 # Create the default policy
-./target/release/agentward init
+./target/release/anti-ai-scam init
 
 # Launch the menu bar app
 open "dist/Anti-AI Scam.app"
 
 # See the popup in action
-./target/release/agentward test-alert
+./target/release/anti-ai-scam test-alert
 ```
 
 Then enable the layers you want:
 
 ```bash
-./target/release/agentward install-hooks                 # agent hooks
-./target/release/agentward proxy &                       # network proxy
-./target/release/agentward-daemon &                      # desktop app monitor
+./target/release/anti-ai-scam install-hooks                 # agent hooks
+./target/release/anti-ai-scam proxy &                       # network proxy
+./target/release/anti-ai-scam-daemon &                      # desktop app monitor
 ```
 
 Run the daemon at login:
 
 ```bash
-./target/release/agentward launch-agent \
-  --daemon-bin "$PWD/target/release/agentward-daemon" \
-  > ~/Library/LaunchAgents/com.agentward.daemon.plist
-launchctl load ~/Library/LaunchAgents/com.agentward.daemon.plist
+./target/release/anti-ai-scam launch-agent \
+  --daemon-bin "$PWD/target/release/anti-ai-scam-daemon" \
+  > ~/Library/LaunchAgents/com.anti-ai-scam.daemon.plist
+launchctl load ~/Library/LaunchAgents/com.anti-ai-scam.daemon.plist
 ```
 
 ---
@@ -168,15 +168,15 @@ launchctl load ~/Library/LaunchAgents/com.agentward.daemon.plist
 
 | Command | Purpose |
 |---|---|
-| `agentward init` | Create `~/.config/agentward/policy.toml` and `~/.agentward/` |
-| `agentward hook <agent>` | Inspect a tool call from stdin (or `--command` / `--file`). Exits `2` to block. |
-| `agentward install-hooks` | Install the Claude Code `PreToolUse` hook and print the zsh hook |
-| `agentward proxy [--listen ADDR]` | Run the local inspection proxy |
-| `agentward status` | Protection state, UI connection, rule and incident counts |
-| `agentward report [--limit N]` | Incident history with AI risk scores and your decisions |
-| `agentward rules list \| revoke <fp> \| clear` | Manage saved Always Allow / Block decisions |
-| `agentward launch-agent --daemon-bin PATH` | Print a `launchd` plist for the daemon |
-| `agentward test-alert` | Fire a simulated exfiltration alert |
+| `anti-ai-scam init` | Create `~/.config/anti-ai-scam/policy.toml` and `~/.anti-ai-scam/` |
+| `anti-ai-scam hook <agent>` | Inspect a tool call from stdin (or `--command` / `--file`). Exits `2` to block. |
+| `anti-ai-scam install-hooks` | Install the Claude Code `PreToolUse` hook and print the zsh hook |
+| `anti-ai-scam proxy [--listen ADDR]` | Run the local inspection proxy |
+| `anti-ai-scam status` | Protection state, UI connection, rule and incident counts |
+| `anti-ai-scam report [--limit N]` | Incident history with AI risk scores and your decisions |
+| `anti-ai-scam rules list \| revoke <fp> \| clear` | Manage saved Always Allow / Block decisions |
+| `anti-ai-scam launch-agent --daemon-bin PATH` | Print a `launchd` plist for the daemon |
+| `anti-ai-scam test-alert` | Fire a simulated exfiltration alert |
 
 Every command accepts `--json` for scripting and `--policy <path>` for a custom policy.
 
@@ -184,7 +184,7 @@ Every command accepts `--json` for scripting and `--policy <path>` for a custom 
 
 ## Make it yours
 
-Everything lives in one readable file: `~/.config/agentward/policy.toml`.
+Everything lives in one readable file: `~/.config/anti-ai-scam/policy.toml`.
 
 ```toml
 upload_spike_bytes = 2097152        # 2 MiB per window triggers review
@@ -205,9 +205,9 @@ A security tool that phones home would defeat its own purpose. Anti-AI Scam:
 
 - **Never makes outbound network calls of its own.** The only optional connection is to the Ollama endpoint *you* configure, which defaults to localhost.
 - **Redacts every secret** before it is logged, displayed, or sent to the local LLM.
-- **Locks its state**: `~/.agentward/` is `0700` and the UI socket is `0600`, so other processes can't forge an "Allow".
+- **Locks its state**: `~/.anti-ai-scam/` is `0700` and the UI socket is `0600`, so other processes can't forge an "Allow".
 - **Fails closed**: if no UI is reachable and the session is non-interactive, the action is blocked.
-- **Keeps an append-only audit log** at `~/.agentward/incidents.jsonl`.
+- **Keeps an append-only audit log** at `~/.anti-ai-scam/incidents.jsonl`.
 
 See [SECURITY.md](SECURITY.md) for reporting vulnerabilities.
 
@@ -217,23 +217,23 @@ See [SECURITY.md](SECURITY.md) for reporting vulnerabilities.
 
 ```mermaid
 flowchart TB
-    subgraph CORE ["agentward-core (Rust)"]
+    subgraph CORE ["anti-ai-scam-core (Rust)"]
         DET["Detectors: secrets, paths, commands, upload spikes"]
         AI["Local AI analyzer: entropy, evasion, risk score"]
         POL["Policy (TOML)"]
         STO["Incident log + rulebook"]
         IPC["Unix socket IPC"]
     end
-    CLI["agentward CLI: hooks, proxy, reports"] --> CORE
-    DAE["agentward-daemon: nettop + lsof, SIGSTOP/SIGCONT"] --> CORE
-    IPC <-->|"~/.agentward/ui.sock"| APP["Anti-AI Scam.app (SwiftUI): menu bar + alert panel"]
+    CLI["anti-ai-scam CLI: hooks, proxy, reports"] --> CORE
+    DAE["anti-ai-scam-daemon: nettop + lsof, SIGSTOP/SIGCONT"] --> CORE
+    IPC <-->|"~/.anti-ai-scam/ui.sock"| APP["Anti-AI Scam.app (SwiftUI): menu bar + alert panel"]
     IPC -.->|"fallback"| OSA["Native macOS dialog"]
 ```
 
 | Component | Stack | Size (release) |
 |---|---|---|
-| `agentward` | Rust | ~3.8 MB |
-| `agentward-daemon` | Rust | ~3.4 MB |
+| `anti-ai-scam` | Rust | ~3.8 MB |
+| `anti-ai-scam-daemon` | Rust | ~3.4 MB |
 | `Anti-AI Scam.app` | Swift 6 / SwiftUI | ~470 KB |
 
 ---
@@ -255,7 +255,7 @@ Know where the coverage ends:
 ```bash
 cargo test --workspace                                   # unit + end-to-end tests
 cargo clippy --workspace --all-targets -- -D warnings    # zero-warning lint gate
-(cd macos/AgentWardApp && swift build)                   # SwiftUI app
+(cd macos/AntiAIScamApp && swift build)                   # SwiftUI app
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [CHANGELOG.md](CHANGELOG.md).

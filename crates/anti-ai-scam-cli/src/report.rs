@@ -1,4 +1,4 @@
-use agentward_core::{Incident, IncidentStore, IpcClient, PolicyConfig};
+use anti_ai_scam_core::{Incident, IncidentStore, IpcClient, PolicyConfig};
 use std::path::Path;
 
 pub fn print_status(store: &IncidentStore, policy_path: &Path, json: bool) {
@@ -23,7 +23,7 @@ pub fn print_status(store: &IncidentStore, policy_path: &Path, json: bool) {
         return;
     }
 
-    println!("AgentWard Status");
+    println!("Anti-AI Scam Status");
     println!(
         "  Swift UI Popup: {}",
         if ui_connected {
@@ -52,7 +52,7 @@ pub fn print_report(incidents: &[Incident], json: bool) {
     }
 
     if incidents.is_empty() {
-        println!("No AgentWard incidents recorded yet.");
+        println!("No Anti-AI Scam incidents recorded yet.");
         return;
     }
 

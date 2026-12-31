@@ -1,18 +1,17 @@
 [package]
-name = "agentward-cli"
+name = "anti-ai-scam-core"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 
-[[bin]]
-name = "agentward"
-path = "src/main.rs"
-
 [dependencies]
-agentward-core = { path = "../agentward-core" }
-clap.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+toml.workspace = true
+regex.workspace = true
+chrono.workspace = true
+uuid.workspace = true
+thiserror.workspace = true
 
 [dev-dependencies]
 tempfile.workspace = true

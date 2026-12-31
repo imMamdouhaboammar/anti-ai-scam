@@ -27,5 +27,5 @@ jobs:
         run: cargo clippy --workspace --all-targets -- -D warnings
 
       - name: Build SwiftUI macOS app
-        working-directory: macos/AgentWardApp
+        working-directory: macos/AntiAIScamApp
         run: swift build -c release

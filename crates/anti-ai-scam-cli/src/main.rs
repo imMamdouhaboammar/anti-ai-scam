@@ -3,7 +3,7 @@ mod install;
 mod proxy;
 mod report;
 
-use agentward_core::{
+use anti_ai_scam_core::{
     resolve_decision, ActionCategory, Incident, IncidentStore, LocalAiAnalyzer, PolicyConfig,
     ProcessContext, Severity,
 };
@@ -12,7 +12,7 @@ use std::path::PathBuf;
 
 #[derive(Debug, Parser)]
 #[command(
-    name = "agentward",
+    name = "anti-ai-scam",
     version,
     about = "macOS Local Firewall, Anomaly Guardian & Hook Gate for AI Agents"
 )]
@@ -31,7 +31,7 @@ struct Cli {
 
 #[derive(Debug, Subcommand)]
 enum Commands {
-    /// Initialize ~/.config/agentward/policy.toml and ~/.agentward/
+    /// Initialize ~/.config/anti-ai-scam/policy.toml and ~/.anti-ai-scam/
     Init,
     /// Intercept an AI agent tool call or shell command (reads JSON from stdin)
     Hook {
@@ -44,7 +44,7 @@ enum Commands {
         #[arg(long)]
         file: Option<String>,
     },
-    /// Show AgentWard protection status and UI connection state
+    /// Show Anti-AI Scam protection status and UI connection state
     Status,
     /// Show recent AI anomaly incidents and user decisions
     Report {
@@ -52,15 +52,15 @@ enum Commands {
         #[arg(long, default_value_t = 20)]
         limit: usize,
     },
-    /// Install AgentWard hooks for Claude Code and print zsh setup
+    /// Install Anti-AI Scam hooks for Claude Code and print zsh setup
     InstallHooks {
-        /// Path to agentward binary (defaults to current executable)
+        /// Path to anti-ai-scam binary (defaults to current executable)
         #[arg(long)]
         binary: Option<String>,
     },
-    /// Print a macOS LaunchAgent plist for running agentward-daemon at login
+    /// Print a macOS LaunchAgent plist for running anti-ai-scam-daemon at login
     LaunchAgent {
-        /// Path to agentward-daemon binary
+        /// Path to anti-ai-scam-daemon binary
         #[arg(long)]
         daemon_bin: PathBuf,
     },
@@ -97,11 +97,11 @@ fn main() {
     match cli.command {
         Commands::Init => {
             if let Err(err) = store.ensure_dir() {
-                eprintln!("Failed to create AgentWard state directory: {err}");
+                eprintln!("Failed to create Anti-AI Scam state directory: {err}");
                 std::process::exit(1);
             }
             match report::ensure_default_policy(&policy_path) {
-                Ok(_) => println!("Initialized AgentWard policy at {}", policy_path.display()),
+                Ok(_) => println!("Initialized Anti-AI Scam policy at {}", policy_path.display()),
                 Err(err) => {
                     eprintln!("Failed to initialize policy: {err}");
                     std::process::exit(1);
@@ -136,7 +136,7 @@ fn main() {
                 std::env::current_exe()
                     .ok()
                     .and_then(|p| p.to_str().map(ToString::to_string))
-                    .unwrap_or_else(|| "agentward".into())
+                    .unwrap_or_else(|| "anti-ai-scam".into())
             });
             match install::install_claude_hook(&bin, None) {
                 Ok(path) => {
@@ -161,7 +161,7 @@ fn main() {
                 store,
             };
             if let Err(err) = proxy::run_proxy(cfg) {
-                eprintln!("[agentward-proxy] fatal error: {err}");
+                eprintln!("[anti-ai-scam-proxy] fatal error: {err}");
                 std::process::exit(1);
             }
         }
@@ -171,7 +171,7 @@ fn main() {
                 if cli.json {
                     println!("{}", serde_json::to_string_pretty(&rules).unwrap_or_default());
                 } else if rules.is_empty() {
-                    println!("No persisted AgentWard rules.");
+                    println!("No persisted Anti-AI Scam rules.");
                 } else {
                     for (fp, dec) in rules {
                         println!("{fp:<40} {dec:?}");
@@ -187,7 +187,7 @@ fn main() {
                 }
             },
             RulesAction::Clear => match store.clear_rules() {
-                Ok(()) => println!("Cleared all saved AgentWard rules."),
+                Ok(()) => println!("Cleared all saved Anti-AI Scam rules."),
                 Err(err) => {
                     eprintln!("Failed to clear rules: {err}");
                     std::process::exit(1);

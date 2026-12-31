@@ -17,7 +17,7 @@ Contributions are welcome. Keep changes minimal, tested, and strictly local-firs
 ```bash
 cargo test --workspace
 cargo clippy --workspace --all-targets -- -D warnings
-(cd macos/AgentWardApp && swift build)
+(cd macos/AntiAIScamApp && swift build)
 ```
 
 4. Ensure new detection rules include both positive (flagged) and negative (benign allowed) test cases.
@@ -25,8 +25,8 @@ cargo clippy --workspace --all-targets -- -D warnings
 
 ## Project Layout
 
-- `crates/agentward-core/` — Detectors, local AI threat analyzer, TOML policy, incident store, Unix socket IPC.
-- `crates/agentward-daemon/` — macOS `nettop`/`lsof` monitor and `SIGSTOP`/`SIGCONT`/`SIGTERM` guard.
-- `crates/agentward-cli/` — `agentward` CLI, hook engine, local HTTP/HTTPS proxy, rule management, reporting.
-- `macos/AgentWardApp/` — Native SwiftUI menu bar app and floating alert popup.
+- `crates/anti-ai-scam-core/` — Detectors, local AI threat analyzer, TOML policy, incident store, Unix socket IPC.
+- `crates/anti-ai-scam-daemon/` — macOS `nettop`/`lsof` monitor and `SIGSTOP`/`SIGCONT`/`SIGTERM` guard.
+- `crates/anti-ai-scam-cli/` — `anti-ai-scam` CLI, hook engine, local HTTP/HTTPS proxy, rule management, reporting.
+- `macos/AntiAIScamApp/` — Native SwiftUI menu bar app and floating alert popup.
 - `scripts/package-app.sh` — Release build and `dist/Anti-AI Scam.app` bundler.

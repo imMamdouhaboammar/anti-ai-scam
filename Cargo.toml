@@ -1,16 +1,16 @@
 [workspace]
 resolver = "2"
 members = [
-    "crates/agentward-core",
-    "crates/agentward-daemon",
-    "crates/agentward-cli",
+    "crates/anti-ai-scam-core",
+    "crates/anti-ai-scam-daemon",
+    "crates/anti-ai-scam-cli",
 ]
 
 [workspace.package]
 version = "0.1.0"
 edition = "2021"
 license = "MIT"
-authors = ["AgentWard Contributors"]
+authors = ["Anti-AI Scam Contributors"]
 
 [workspace.dependencies]
 serde = { version = "1", features = ["derive"] }

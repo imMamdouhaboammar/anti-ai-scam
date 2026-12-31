@@ -123,7 +123,7 @@ impl Default for PolicyConfig {
 impl PolicyConfig {
     pub fn default_config_path() -> PathBuf {
         let home = std::env::var("HOME").unwrap_or_else(|_| ".".into());
-        PathBuf::from(home).join(".config/agentward/policy.toml")
+        PathBuf::from(home).join(".config/anti-ai-scam/policy.toml")
     }
 
     pub fn load_or_default(path: &Path) -> Result<Self, PolicyError> {

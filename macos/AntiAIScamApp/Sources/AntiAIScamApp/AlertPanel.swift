@@ -151,7 +151,7 @@ private struct AlertActionBar: View {
             }
             .buttonStyle(.borderedProminent)
             .tint(.red)
-            .accessibilityIdentifier("agentward.alert.blockAndKill")
+            .accessibilityIdentifier("anti-ai-scam.alert.blockAndKill")
 
             Button {
                 onDecide(.block)
@@ -160,7 +160,7 @@ private struct AlertActionBar: View {
             }
             .buttonStyle(.borderedProminent)
             .keyboardShortcut(.defaultAction)
-            .accessibilityIdentifier("agentward.alert.block")
+            .accessibilityIdentifier("anti-ai-scam.alert.block")
 
             Spacer()
 
@@ -170,7 +170,7 @@ private struct AlertActionBar: View {
                 Text("Allow Once")
             }
             .buttonStyle(.bordered)
-            .accessibilityIdentifier("agentward.alert.allowOnce")
+            .accessibilityIdentifier("anti-ai-scam.alert.allowOnce")
 
             Button {
                 onDecide(.alwaysAllow)
@@ -178,7 +178,7 @@ private struct AlertActionBar: View {
                 Text("Always Allow")
             }
             .buttonStyle(.bordered)
-            .accessibilityIdentifier("agentward.alert.alwaysAllow")
+            .accessibilityIdentifier("anti-ai-scam.alert.alwaysAllow")
         }
     }
 }

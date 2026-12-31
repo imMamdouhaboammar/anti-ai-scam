@@ -1,4 +1,4 @@
-use agentward_core::{AnomalyDetector, DetectionFinding, PolicyConfig, UploadTracker};
+use anti_ai_scam_core::{AnomalyDetector, DetectionFinding, PolicyConfig, UploadTracker};
 use std::collections::{HashMap, HashSet};
 use std::process::Command;
 

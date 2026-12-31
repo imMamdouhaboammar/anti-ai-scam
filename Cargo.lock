@@ -3,42 +3,6 @@
 version = 4
 
 [[package]]
-name = "agentward-cli"
-version = "0.1.0"
-dependencies = [
- "agentward-core",
- "clap",
- "serde",
- "serde_json",
- "tempfile",
-]
-
-[[package]]
-name = "agentward-core"
-version = "0.1.0"
-dependencies = [
- "chrono",
- "regex",
- "serde",
- "serde_json",
- "tempfile",
- "thiserror",
- "toml",
- "uuid",
-]
-
-[[package]]
-name = "agentward-daemon"
-version = "0.1.0"
-dependencies = [
- "agentward-core",
- "clap",
- "libc",
- "serde",
- "serde_json",
-]
-
-[[package]]
 name = "aho-corasick"
 version = "1.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -104,6 +68,42 @@ dependencies = [
  "anstyle",
  "once_cell_polyfill",
  "windows-sys 0.101.0",
+]
+
+[[package]]
+name = "anti-ai-scam-cli"
+version = "0.1.0"
+dependencies = [
+ "anti-ai-scam-core",
+ "clap",
+ "serde",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
+name = "anti-ai-scam-core"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "regex",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror",
+ "toml",
+ "uuid",
+]
+
+[[package]]
+name = "anti-ai-scam-daemon"
+version = "0.1.0"
+dependencies = [
+ "anti-ai-scam-core",
+ "clap",
+ "libc",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

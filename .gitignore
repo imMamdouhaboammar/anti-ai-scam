@@ -1,7 +1,7 @@
 /target/
 /dist/
-macos/AgentWardApp/.build/
-macos/AgentWardApp/.swiftpm/
+macos/AntiAIScamApp/.build/
+macos/AntiAIScamApp/.swiftpm/
 .DS_Store
 *.log
 *.sock

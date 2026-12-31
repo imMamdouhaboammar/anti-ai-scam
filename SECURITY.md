@@ -13,8 +13,8 @@ Include:
 
 - **Local-only operation:** Anti-AI Scam makes no outbound telemetry or analytics calls. Optional Ollama enrichment defaults to `http://127.0.0.1:11434`.
 - **Secret redaction:** Matched credentials are redacted before logging, displaying in the UI, or passing to the local LLM analyzer.
-- **IPC isolation:** `~/.agentward/` is created with mode `0700` and `ui.sock` is restricted to `0600` to prevent unauthorized local processes from forging approvals.
-- **Fail-closed defaults:** When no interactive UI is reachable and `AGENTWARD_NONINTERACTIVE=1`, suspicious actions are blocked.
+- **IPC isolation:** `~/.anti-ai-scam/` is created with mode `0700` and `ui.sock` is restricted to `0600` to prevent unauthorized local processes from forging approvals.
+- **Fail-closed defaults:** When no interactive UI is reachable and `ANTI_AI_SCAM_NONINTERACTIVE=1`, suspicious actions are blocked.
 
 ## Out of Scope
 

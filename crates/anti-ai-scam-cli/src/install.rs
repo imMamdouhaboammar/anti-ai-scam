@@ -46,7 +46,7 @@ pub fn install_claude_hook(binary_path: &str, settings_path: Option<PathBuf>) ->
         .as_array_mut()
         .ok_or("PreToolUse field is not an array")?;
 
-    let already_present = arr.iter().any(|item| item.to_string().contains("agentward"));
+    let already_present = arr.iter().any(|item| item.to_string().contains("anti-ai-scam"));
     if !already_present {
         arr.push(entry);
     }
@@ -64,7 +64,7 @@ pub fn generate_launch_agent_plist(daemon_bin: &Path) -> String {
 <plist version="1.0">
 <dict>
     <key>Label</key>
-    <string>com.agentward.daemon</string>
+    <string>com.anti-ai-scam.daemon</string>
     <key>ProgramArguments</key>
     <array>
         <string>{}</string>
@@ -74,7 +74,7 @@ pub fn generate_launch_agent_plist(daemon_bin: &Path) -> String {
     <key>KeepAlive</key>
     <true/>
     <key>StandardErrorPath</key>
-    <string>{}/.agentward/daemon.err.log</string>
+    <string>{}/.anti-ai-scam/daemon.err.log</string>
 </dict>
 </plist>
 "#,
@@ -85,13 +85,13 @@ pub fn generate_launch_agent_plist(daemon_bin: &Path) -> String {
 
 pub fn zsh_hook_snippet(binary_path: &str) -> String {
     format!(
-        r#"# AgentWard zsh preexec guard
-agentward_preexec() {{
+        r#"# Anti-AI Scam zsh preexec guard
+anti_ai_scam_preexec() {{
     local cmd="$1"
     {binary_path} hook zsh --command "$cmd" || return 1
 }}
 autoload -Uz add-zsh-hook
-add-zsh-hook preexec agentward_preexec
+add-zsh-hook preexec anti_ai_scam_preexec
 "#
     )
 }

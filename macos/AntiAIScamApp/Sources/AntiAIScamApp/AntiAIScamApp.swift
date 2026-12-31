@@ -15,8 +15,8 @@ final class GuardianState: ObservableObject {
     private var server: UnixSocketServer?
 
     init() {
-        let home = ProcessInfo.processInfo.environment["AGENTWARD_HOME"]
-            ?? (NSHomeDirectory() + "/.agentward")
+        let home = ProcessInfo.processInfo.environment["ANTI_AI_SCAM_HOME"]
+            ?? (NSHomeDirectory() + "/.anti-ai-scam")
         let sockPath = home + "/ui.sock"
 
         let srv = UnixSocketServer(socketPath: sockPath) { [weak self] incident, reply in
@@ -52,7 +52,7 @@ final class GuardianState: ObservableObject {
 }
 
 @main
-struct AgentWardApp: App {
+struct AntiAIScamApp: App {
     @StateObject private var state = GuardianState()
 
     var body: some Scene {

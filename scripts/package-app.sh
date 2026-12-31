@@ -10,15 +10,15 @@ cd "$ROOT_DIR"
 
 echo "==> Building release binaries (Rust + Swift)..."
 cargo build --release
-(cd macos/AgentWardApp && swift build -c release)
+(cd macos/AntiAIScamApp && swift build -c release)
 
 echo "==> Packaging $APP_DIR..."
 rm -rf "$APP_DIR"
 mkdir -p "$MACOS_DIR" "$RESOURCES_DIR"
 
-cp "$ROOT_DIR/macos/AgentWardApp/.build/release/AgentWardApp" "$MACOS_DIR/AgentWardApp"
-cp "$ROOT_DIR/target/release/agentward" "$MACOS_DIR/agentward"
-cp "$ROOT_DIR/target/release/agentward-daemon" "$MACOS_DIR/agentward-daemon"
+cp "$ROOT_DIR/macos/AntiAIScamApp/.build/release/AntiAIScamApp" "$MACOS_DIR/AntiAIScamApp"
+cp "$ROOT_DIR/target/release/anti-ai-scam" "$MACOS_DIR/anti-ai-scam"
+cp "$ROOT_DIR/target/release/anti-ai-scam-daemon" "$MACOS_DIR/anti-ai-scam-daemon"
 
 cat > "$APP_DIR/Contents/Info.plist" <<'EOF'
 <?xml version="1.0" encoding="UTF-8"?>
@@ -38,7 +38,7 @@ cat > "$APP_DIR/Contents/Info.plist" <<'EOF'
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleExecutable</key>
-    <string>AgentWardApp</string>
+    <string>AntiAIScamApp</string>
     <key>LSMinimumSystemVersion</key>
     <string>14.0</string>
     <key>LSUIElement</key>

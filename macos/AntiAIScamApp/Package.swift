@@ -2,17 +2,17 @@
 import PackageDescription
 
 let package = Package(
-    name: "AgentWardApp",
+    name: "AntiAIScamApp",
     platforms: [
         .macOS(.v14)
     ],
     products: [
-        .executable(name: "AgentWardApp", targets: ["AgentWardApp"])
+        .executable(name: "AntiAIScamApp", targets: ["AntiAIScamApp"])
     ],
     targets: [
         .executableTarget(
-            name: "AgentWardApp",
-            path: "Sources/AgentWardApp"
+            name: "AntiAIScamApp",
+            path: "Sources/AntiAIScamApp"
         )
     ]
 )

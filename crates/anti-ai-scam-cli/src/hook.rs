@@ -1,4 +1,4 @@
-use agentward_core::{
+use anti_ai_scam_core::{
     resolve_decision, AnomalyDetector, Decision, DetectionFinding, IncidentStore, PolicyConfig,
     ProcessContext,
 };
@@ -63,7 +63,7 @@ pub fn run_hook(
         }
     } else if !decision.is_allowed() {
         eprintln!(
-            "[AgentWard BLOCKED] [{}] {} — {} (target: {})",
+            "[Anti-AI Scam BLOCKED] [{}] {} — {} (target: {})",
             incident.severity.label(),
             incident.title,
             incident.summary,

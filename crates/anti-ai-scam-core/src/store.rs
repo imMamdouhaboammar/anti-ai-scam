@@ -38,11 +38,11 @@ impl IncidentStore {
     }
 
     pub fn default_dir() -> PathBuf {
-        if let Ok(custom) = std::env::var("AGENTWARD_HOME") {
+        if let Ok(custom) = std::env::var("ANTI_AI_SCAM_HOME") {
             return PathBuf::from(custom);
         }
         let home = std::env::var("HOME").unwrap_or_else(|_| ".".into());
-        PathBuf::from(home).join(".agentward")
+        PathBuf::from(home).join(".anti-ai-scam")
     }
 
     pub fn incidents_path(&self) -> PathBuf {

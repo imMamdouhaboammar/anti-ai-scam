@@ -1,4 +1,4 @@
-use agentward_core::{
+use anti_ai_scam_core::{
     resolve_decision, ActionCategory, AnomalyDetector, Decision, Incident, IncidentStore,
     LocalAiAnalyzer, PolicyConfig, ProcessContext, Severity,
 };
@@ -17,7 +17,7 @@ pub struct ProxyConfig {
 pub fn run_proxy(cfg: ProxyConfig) -> io::Result<()> {
     let listener = TcpListener::bind(&cfg.listen_addr)?;
     eprintln!(
-        "[agentward-proxy] listening on http://{} (upload threshold: {} bytes, blocked domains: {})",
+        "[anti-ai-scam-proxy] listening on http://{} (upload threshold: {} bytes, blocked domains: {})",
         cfg.listen_addr,
         cfg.policy.upload_spike_bytes,
         cfg.policy.blocked_domains.len()
@@ -311,7 +311,7 @@ fn record_and_decide(store: &IncidentStore, mut incident: Incident) -> Decision 
 }
 
 fn write_blocked_response(client: &mut TcpStream, reason: &str) -> io::Result<()> {
-    let body = format!("AgentWard Blocked: {reason}\n");
+    let body = format!("Anti-AI Scam Blocked: {reason}\n");
     let resp = format!(
         "HTTP/1.1 403 Forbidden\r\nContent-Type: text/plain\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
         body.len(),

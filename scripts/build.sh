@@ -4,14 +4,14 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
-echo "==> Building Rust workspace (agentward + agentward-daemon)..."
+echo "==> Building Rust workspace (anti-ai-scam + anti-ai-scam-daemon)..."
 cargo build --release
 
-echo "==> Building Swift macOS Menu Bar & Popup App (AgentWardApp)..."
-(cd macos/AgentWardApp && swift build -c release)
+echo "==> Building Swift macOS Menu Bar & Popup App (AntiAIScamApp)..."
+(cd macos/AntiAIScamApp && swift build -c release)
 
 echo ""
 echo "Build complete:"
-echo "  CLI:    $ROOT_DIR/target/release/agentward"
-echo "  Daemon: $ROOT_DIR/target/release/agentward-daemon"
-echo "  UI App: $ROOT_DIR/macos/AgentWardApp/.build/release/AgentWardApp"
+echo "  CLI:    $ROOT_DIR/target/release/anti-ai-scam"
+echo "  Daemon: $ROOT_DIR/target/release/anti-ai-scam-daemon"
+echo "  UI App: $ROOT_DIR/macos/AntiAIScamApp/.build/release/AntiAIScamApp"
