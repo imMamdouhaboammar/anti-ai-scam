@@ -1,5 +1,6 @@
 mod hook;
 mod install;
+mod pf;
 mod proxy;
 mod report;
 
@@ -75,8 +76,25 @@ enum Commands {
         #[command(subcommand)]
         action: RulesAction,
     },
+    /// Manage macOS kernel Packet Filter (pf) telemetry block anchor
+    Pf {
+        #[command(subcommand)]
+        action: PfAction,
+    },
     /// Trigger a simulated AI exfiltration alert to test the macOS popup
     TestAlert,
+}
+
+#[derive(Debug, Subcommand)]
+enum PfAction {
+    /// Print generated macOS pf anchor rules for blocked domains
+    Generate,
+    /// Write and load /etc/pf.anchors/com.anti-ai-scam (requires sudo)
+    Apply,
+    /// Flush the com.anti-ai-scam pf anchor (requires sudo)
+    Clear,
+    /// Show active rules in the com.anti-ai-scam pf anchor (requires sudo)
+    Status,
 }
 
 #[derive(Debug, Subcommand)]
@@ -190,6 +208,36 @@ fn main() {
                 Ok(()) => println!("Cleared all saved Anti-AI Scam rules."),
                 Err(err) => {
                     eprintln!("Failed to clear rules: {err}");
+                    std::process::exit(1);
+                }
+            },
+        },
+        Commands::Pf { action } => match action {
+            PfAction::Generate => {
+                let policy = PolicyConfig::load_or_default(&policy_path).unwrap_or_default();
+                print!("{}", pf::generate_pf_anchor(&policy));
+            }
+            PfAction::Apply => {
+                let policy = PolicyConfig::load_or_default(&policy_path).unwrap_or_default();
+                match pf::apply_pf_anchor(&policy) {
+                    Ok(msg) => println!("{msg}"),
+                    Err(err) => {
+                        eprintln!("{err}");
+                        std::process::exit(1);
+                    }
+                }
+            }
+            PfAction::Clear => match pf::clear_pf_anchor() {
+                Ok(msg) => println!("{msg}"),
+                Err(err) => {
+                    eprintln!("{err}");
+                    std::process::exit(1);
+                }
+            },
+            PfAction::Status => match pf::status_pf_anchor() {
+                Ok(msg) => println!("{msg}"),
+                Err(err) => {
+                    eprintln!("{err}");
                     std::process::exit(1);
                 }
             },

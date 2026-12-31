@@ -73,6 +73,8 @@ A low-overhead macOS daemon monitoring desktop AI applications (`claude`, `curso
 - **Upload-spike detection**: Samples per-process outbound bytes via `nettop` and flags spikes exceeding both absolute byte thresholds and rolling EMA baseline multipliers.
 - **Socket and file auditing**: Correlates open remote hosts and sensitive file descriptors via `lsof`.
 - **Process suspension**: Freezes offending processes (`SIGSTOP`) while awaiting user review, then resumes (`SIGCONT`) or terminates (`SIGTERM`).
+- **Kernel-mode Endpoint Security (`--kernel-mode`)**: Streams real-time `open` and `exec` events from Apple's `/usr/bin/eslogger` (requires `sudo` and Full Disk Access) instead of polling.
+- **Kernel Packet Filter (`anti-ai-scam pf`)**: Resolves blocked telemetry domains and generates/applies a macOS `/etc/pf.anchors/com.anti-ai-scam` anchor to drop telemetry packets at the kernel level even for apps that ignore `HTTP_PROXY`.
 - **Clean lifecycle**: Handles `SIGINT` and `SIGTERM` gracefully and manages `daemon.pid`.
 
 ### On-Device AI Threat Analysis
@@ -149,6 +151,7 @@ launchctl load ~/Library/LaunchAgents/com.anti-ai-scam.daemon.plist
 | `anti-ai-scam rules list` | List persisted `AlwaysAllow` / `Block` rules |
 | `anti-ai-scam rules revoke <fp>` | Remove a saved rule by fingerprint |
 | `anti-ai-scam rules clear` | Delete all persisted rules |
+| `anti-ai-scam pf generate \| apply \| clear \| status` | Generate, load, flush, or inspect the macOS kernel `pf` telemetry anchor |
 | `anti-ai-scam launch-agent --daemon-bin PATH` | Emit a `launchd` plist for `anti-ai-scam-daemon` |
 | `anti-ai-scam test-alert` | Trigger a simulated exfiltration alert |
 

@@ -1,3 +1,4 @@
+mod eslogger;
 mod monitor;
 mod suspender;
 
@@ -22,13 +23,23 @@ extern "C" fn handle_shutdown_signal(_sig: libc::c_int) {
 fn install_signal_handlers() {
     // SAFETY: `handle_shutdown_signal` only performs an async-signal-safe atomic store.
     unsafe {
-        libc::signal(libc::SIGINT, handle_shutdown_signal as *const () as libc::sighandler_t);
-        libc::signal(libc::SIGTERM, handle_shutdown_signal as *const () as libc::sighandler_t);
+        libc::signal(
+            libc::SIGINT,
+            handle_shutdown_signal as *const () as libc::sighandler_t,
+        );
+        libc::signal(
+            libc::SIGTERM,
+            handle_shutdown_signal as *const () as libc::sighandler_t,
+        );
     }
 }
 
 #[derive(Debug, Parser)]
-#[command(name = "anti-ai-scam-daemon", version, about = "Anti-AI Scam macOS background AI guardian daemon")]
+#[command(
+    name = "anti-ai-scam-daemon",
+    version,
+    about = "Anti-AI Scam macOS background AI guardian daemon"
+)]
 struct Args {
     /// Path to policy TOML file
     #[arg(long)]
@@ -37,6 +48,10 @@ struct Args {
     /// Run a single monitoring pass and exit
     #[arg(long)]
     once: bool,
+
+    /// Stream real-time Apple Endpoint Security events via eslogger (requires sudo + Full Disk Access)
+    #[arg(long)]
+    kernel_mode: bool,
 
     /// Emit structured JSON logs to stderr
     #[arg(long, global = true)]
@@ -61,6 +76,24 @@ fn main() {
     let _ = fs::write(&pid_path, std::process::id().to_string());
 
     let detector = AnomalyDetector::new(policy.clone());
+
+    if args.kernel_mode {
+        if let Err(err) = eslogger::run_eslogger_stream(
+            &policy,
+            &detector,
+            &store,
+            &SHUTDOWN_REQUESTED,
+            args.json,
+        ) {
+            eprintln!("[anti-ai-scam-daemon] kernel-mode error: {err}");
+            let _ = fs::remove_file(&pid_path);
+            std::process::exit(1);
+        }
+        let _ = fs::remove_file(&pid_path);
+        eprintln!("[anti-ai-scam-daemon] shutdown complete");
+        return;
+    }
+
     let mut tracker = UploadTracker::new();
     let mut cooldowns: HashMap<(u32, String), Instant> = HashMap::new();
     let poll_interval = Duration::from_millis(policy.poll_interval_ms.max(500));
@@ -106,12 +139,7 @@ fn main() {
                 let _ = store.append_incident(&incident);
 
                 match decision {
-                    Decision::AllowOnce | Decision::AlwaysAllow => {
-                        if froze {
-                            let _ = suspender::resume_process(sample.pid);
-                        }
-                    }
-                    Decision::Block => {
+                    Decision::AllowOnce | Decision::AlwaysAllow | Decision::Block => {
                         if froze {
                             let _ = suspender::resume_process(sample.pid);
                         }
@@ -142,6 +170,7 @@ fn main() {
         }
         thread::sleep(poll_interval);
     }
+
     let _ = fs::remove_file(&pid_path);
     eprintln!("[anti-ai-scam-daemon] shutdown complete");
 }
