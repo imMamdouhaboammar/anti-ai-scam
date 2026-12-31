@@ -1,0 +1,16 @@
+[package]
+name = "agentward-daemon"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "agentward-daemon"
+path = "src/main.rs"
+
+[dependencies]
+agentward-core = { path = "../agentward-core" }
+clap.workspace = true
+libc.workspace = true
+serde.workspace = true
+serde_json.workspace = true

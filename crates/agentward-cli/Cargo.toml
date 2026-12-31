@@ -1,0 +1,18 @@
+[package]
+name = "agentward-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "agentward"
+path = "src/main.rs"
+
+[dependencies]
+agentward-core = { path = "../agentward-core" }
+clap.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

@@ -1,0 +1,7 @@
+/target/
+/dist/
+macos/AgentWardApp/.build/
+macos/AgentWardApp/.swiftpm/
+.DS_Store
+*.log
+*.sock
