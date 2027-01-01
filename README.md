@@ -1,10 +1,6 @@
 <div align="center">
 
-# Anti-AI Scam
-
-**Local macOS firewall and runtime guardian for AI desktop apps and coding agents.**
-
-*No silent exfiltration. No blind trust.*
+<img src="assets/brand/hero.jpg" width="100%" alt="Anti-AI Scam: a local firewall for AI agents on macOS" />
 
 [![CI](https://github.com/imMamdouhaboammar/anti-ai-scam/actions/workflows/ci.yml/badge.svg)](https://github.com/imMamdouhaboammar/anti-ai-scam/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-111111.svg)](LICENSE)
@@ -12,7 +8,7 @@
 [![Core: Rust](https://img.shields.io/badge/Core-Rust-111111.svg)](#architecture)
 [![UI: SwiftUI](https://img.shields.io/badge/UI-SwiftUI-111111.svg)](#architecture)
 
-[Quick Start](#quick-start) · [How It Works](#how-it-works) · [Capabilities](#capabilities) · [CLI Reference](#cli-reference) · [Security Model](#security-model)
+[Quick Start](#quick-start) · [Live Alerts](#live-alerts) · [How It Works](#how-it-works) · [Capabilities](#capabilities) · [CLI Reference](#cli-reference) · [Security Model](#security-model)
 
 </div>
 
@@ -23,6 +19,21 @@ AI coding agents and desktop apps run with broad local privileges: read access t
 **Anti-AI Scam** monitors AI processes, tool calls, and outbound traffic locally on macOS. When anomalous behavior is detected, it pauses the action, surfaces a redacted incident report with an on-device risk score, and waits for your explicit decision: **Block**, **Block & Kill**, **Allow Once**, or **Always Allow**.
 
 ---
+
+## Live Alerts
+
+![Real macOS alert showing a Claude command flagged by the local analyzer](assets/screenshots/command-alert.png)
+
+The analyzer flagged a string in the command as a possible secret. A high-entropy string can also occur in an ordinary command. Review the target before deciding whether to let it run.
+
+<details>
+<summary>See a second alert and the three available actions</summary>
+
+![Claude command with the local username hidden and the Block & Kill, Block and Allow Once buttons visible](assets/screenshots/action-choice.png)
+
+**Block** denies the action. **Block & Kill** also terminates the process. **Allow Once** permits this action without creating a permanent exception.
+
+</details>
 
 ## How It Works
 
@@ -244,6 +255,6 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
-## License
+## Media\n\n[Brand artwork, social preview and macOS screenshots](assets/README.md)\n\n## License
 
 Released under the [MIT License](LICENSE).
