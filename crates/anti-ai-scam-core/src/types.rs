@@ -38,6 +38,8 @@ pub enum ActionCategory {
 #[serde(rename_all = "snake_case")]
 pub enum Decision {
     AllowOnce,
+    #[serde(rename = "allow_for_30_min")]
+    AllowFor30Min,
     AlwaysAllow,
     Block,
     BlockAndKill,
@@ -45,7 +47,7 @@ pub enum Decision {
 
 impl Decision {
     pub fn is_allowed(self) -> bool {
-        matches!(self, Self::AllowOnce | Self::AlwaysAllow)
+        matches!(self, Self::AllowOnce | Self::AllowFor30Min | Self::AlwaysAllow)
     }
 }
 

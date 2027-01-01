@@ -11,6 +11,7 @@ enum Severity: String, Codable, Sendable {
 
 enum Decision: String, Codable, Sendable {
     case allowOnce = "allow_once"
+    case allowFor30Min = "allow_for_30_min"
     case alwaysAllow = "always_allow"
     case block = "block"
     case blockAndKill = "block_and_kill"
@@ -18,6 +19,7 @@ enum Decision: String, Codable, Sendable {
     var displayLabel: String {
         switch self {
         case .allowOnce: return "Allowed Once"
+        case .allowFor30Min: return "Allowed (30m)"
         case .alwaysAllow: return "Always Allowed"
         case .block: return "Blocked"
         case .blockAndKill: return "Blocked & Killed"

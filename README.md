@@ -16,7 +16,7 @@
 
 AI coding agents and desktop apps run with broad local privileges: read access to source repositories, shell execution, environment variables, SSH keys, and persistent outbound connections. When an agent starts uploading unexpected payloads or contacting analytics endpoints in the background, developers typically have zero visibility and no way to intervene before data leaves the machine.
 
-**Anti-AI Scam** monitors AI processes, tool calls, and outbound traffic locally on macOS. When anomalous behavior is detected, it pauses the action, surfaces a redacted incident report with an on-device risk score, and waits for your explicit decision: **Block**, **Block & Kill**, **Allow Once**, or **Always Allow**.
+**Anti-AI Scam** monitors AI processes, tool calls, and outbound traffic locally on macOS. When anomalous behavior is detected, it pauses the action, surfaces a redacted incident report with an on-device risk score, and waits for your explicit decision: **Block**, **Block & Kill**, **Allow Once**, **Allow 30 min**, or **Always Allow**.
 
 ---
 
@@ -159,7 +159,7 @@ launchctl load ~/Library/LaunchAgents/com.anti-ai-scam.daemon.plist
 | `anti-ai-scam proxy [--listen ADDR]` | Start the local HTTP/HTTPS `CONNECT` inspection proxy |
 | `anti-ai-scam status` | Show UI socket status, policy path, rule count, and recent events |
 | `anti-ai-scam report [--limit N]` | Display incident history with AI risk scores and recorded decisions |
-| `anti-ai-scam rules list` | List persisted `AlwaysAllow` / `Block` rules |
+| `anti-ai-scam rules list` | List persisted `AlwaysAllow` / `Block` rules and active `AllowFor30Min` entries |
 | `anti-ai-scam rules revoke <fp>` | Remove a saved rule by fingerprint |
 | `anti-ai-scam rules clear` | Delete all persisted rules |
 | `anti-ai-scam pf generate \| apply \| clear \| status` | Generate, load, flush, or inspect the macOS kernel `pf` telemetry anchor |

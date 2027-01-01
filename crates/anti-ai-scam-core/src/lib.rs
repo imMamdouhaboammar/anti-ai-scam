@@ -11,5 +11,5 @@ pub use detector::{AnomalyDetector, DetectionFinding, UploadTracker};
 pub use ipc::{IpcClient, IpcMessage, IpcResponse, IpcServer};
 pub use policy::{AiAnalyzerConfig, PolicyConfig};
 pub use prompt::resolve_decision;
-pub use store::IncidentStore;
+pub use store::{IncidentStore, TimedRule, ALLOW_FOR_30_MIN_TTL};
 pub use types::{ActionCategory, Decision, Incident, ProcessContext, Severity};

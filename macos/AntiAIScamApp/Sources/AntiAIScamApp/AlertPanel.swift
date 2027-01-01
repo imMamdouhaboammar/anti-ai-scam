@@ -20,7 +20,7 @@ struct AlertPopupView: View {
             )
         }
         .padding(18)
-        .frame(width: 540)
+        .frame(width: 620)
     }
 }
 
@@ -173,6 +173,14 @@ private struct AlertActionBar: View {
             .accessibilityIdentifier("anti-ai-scam.alert.allowOnce")
 
             Button {
+                onDecide(.allowFor30Min)
+            } label: {
+                Text("Allow 30m")
+            }
+            .buttonStyle(.bordered)
+            .accessibilityIdentifier("anti-ai-scam.alert.allowFor30Min")
+
+            Button {
                 onDecide(.alwaysAllow)
             } label: {
                 Text("Always Allow")
@@ -198,7 +206,7 @@ final class AlertPanelController {
         )
 
         let window = NSPanel(
-            contentRect: NSRect(x: 0, y: 0, width: 540, height: 430),
+            contentRect: NSRect(x: 0, y: 0, width: 620, height: 430),
             styleMask: [.titled, .nonactivatingPanel, .hudWindow],
             backing: .buffered,
             defer: false

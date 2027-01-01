@@ -11,7 +11,7 @@ These are original macOS dialogs in branded layouts. The local username is maske
 
 <img src="brand/icon.jpg" width="112" alt="Terminal prompt and orange pause symbol" />
 
-[Icon artwork](brand/icon.jpg) · [README banner](brand/hero.jpg) · [GitHub social preview (1280 × 640)](social-preview.jpg)
+[Icon artwork](brand/icon.jpg) · [macOS app icon](AppIcon.icns) · [README banner](brand/hero.jpg) · [GitHub social preview (1280 × 640)](social-preview.jpg)
 
 ## Design concept
 

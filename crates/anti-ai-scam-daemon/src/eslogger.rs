@@ -161,7 +161,10 @@ pub fn run_eslogger_stream(
             let _ = store.append_incident(&incident);
 
             match decision {
-                Decision::AllowOnce | Decision::AlwaysAllow | Decision::Block => {
+                Decision::AllowOnce
+                | Decision::AllowFor30Min
+                | Decision::AlwaysAllow
+                | Decision::Block => {
                     if froze {
                         let _ = suspender::resume_process(pid);
                     }

@@ -19,6 +19,9 @@ mkdir -p "$MACOS_DIR" "$RESOURCES_DIR"
 cp "$ROOT_DIR/macos/AntiAIScamApp/.build/release/AntiAIScamApp" "$MACOS_DIR/AntiAIScamApp"
 cp "$ROOT_DIR/target/release/anti-ai-scam" "$MACOS_DIR/anti-ai-scam"
 cp "$ROOT_DIR/target/release/anti-ai-scam-daemon" "$MACOS_DIR/anti-ai-scam-daemon"
+if [[ -f "$ROOT_DIR/assets/AppIcon.icns" ]]; then
+    cp "$ROOT_DIR/assets/AppIcon.icns" "$RESOURCES_DIR/AppIcon.icns"
+fi
 
 cat > "$APP_DIR/Contents/Info.plist" <<'EOF'
 <?xml version="1.0" encoding="UTF-8"?>
@@ -32,9 +35,11 @@ cat > "$APP_DIR/Contents/Info.plist" <<'EOF'
     <key>CFBundleIdentifier</key>
     <string>com.antiai-scam.macos</string>
     <key>CFBundleVersion</key>
-    <string>0.1.0</string>
+    <string>0.2.0</string>
     <key>CFBundleShortVersionString</key>
-    <string>0.1.0</string>
+    <string>0.2.0</string>
+    <key>CFBundleIconFile</key>
+    <string>AppIcon</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleExecutable</key>

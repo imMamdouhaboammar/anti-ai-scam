@@ -186,13 +186,29 @@ fn main() {
         Commands::Rules { action } => match action {
             RulesAction::List => {
                 let rules = store.list_rules().unwrap_or_default();
+                let timed = store.list_timed_rules().unwrap_or_default();
                 if cli.json {
-                    println!("{}", serde_json::to_string_pretty(&rules).unwrap_or_default());
-                } else if rules.is_empty() {
+                    let payload = serde_json::json!({
+                        "rules": rules,
+                        "timed_rules": timed,
+                    });
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(&payload).unwrap_or_default()
+                    );
+                } else if rules.is_empty() && timed.is_empty() {
                     println!("No persisted Anti-AI Scam rules.");
                 } else {
                     for (fp, dec) in rules {
                         println!("{fp:<40} {dec:?}");
+                    }
+                    for (fp, rule) in timed {
+                        println!(
+                            "{fp:<40} {:?} (expires in ~{}m at {})",
+                            rule.decision,
+                            rule.remaining_minutes(),
+                            rule.expires_at.format("%H:%M:%S UTC")
+                        );
                     }
                 }
             }

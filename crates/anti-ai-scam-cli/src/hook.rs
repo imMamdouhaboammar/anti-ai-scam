@@ -72,7 +72,7 @@ pub fn run_hook(
     }
 
     match decision {
-        Decision::AllowOnce | Decision::AlwaysAllow => 0,
+        Decision::AllowOnce | Decision::AllowFor30Min | Decision::AlwaysAllow => 0,
         Decision::Block | Decision::BlockAndKill => 2,
     }
 }

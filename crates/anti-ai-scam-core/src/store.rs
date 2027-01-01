@@ -1,4 +1,5 @@
 use crate::types::{Decision, Incident};
+use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::fs::{self, OpenOptions};
@@ -6,7 +7,10 @@ use std::io::{BufRead, BufReader, Write};
 #[cfg(unix)]
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
+use std::time::Duration;
 use thiserror::Error;
+
+pub const ALLOW_FOR_30_MIN_TTL: Duration = Duration::from_secs(30 * 60);
 
 #[derive(Debug, Error)]
 pub enum StoreError {
@@ -19,10 +23,26 @@ pub enum StoreError {
     Json(#[from] serde_json::Error),
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TimedRule {
+    pub decision: Decision,
+    pub expires_at: DateTime<Utc>,
+}
+
+impl TimedRule {
+    pub fn remaining_minutes(&self) -> i64 {
+        (self.expires_at - Utc::now()).num_minutes().max(1)
+    }
+}
+
 #[derive(Debug, Default, Serialize, Deserialize)]
 struct RuleBook {
     /// Maps incident fingerprint -> persisted decision (AlwaysAllow or Block).
+    #[serde(default)]
     rules: HashMap<String, Decision>,
+    /// Maps incident fingerprint -> temporary decision that expires automatically.
+    #[serde(default)]
+    timed_rules: HashMap<String, TimedRule>,
 }
 
 #[derive(Debug, Clone)]
@@ -115,7 +135,15 @@ impl IncidentStore {
 
     pub fn lookup_rule(&self, fingerprint: &str) -> Result<Option<Decision>, StoreError> {
         let book = self.load_rulebook()?;
-        Ok(book.rules.get(fingerprint).copied())
+        if let Some(decision) = book.rules.get(fingerprint).copied() {
+            return Ok(Some(decision));
+        }
+        if let Some(timed) = book.timed_rules.get(fingerprint) {
+            if timed.expires_at > Utc::now() {
+                return Ok(Some(timed.decision));
+            }
+        }
+        Ok(None)
     }
 
     pub fn save_rule(&self, fingerprint: &str, decision: Decision) -> Result<(), StoreError> {
@@ -127,6 +155,32 @@ impl IncidentStore {
         write_atomic(&path, content.as_bytes())
     }
 
+    pub fn save_timed_rule(
+        &self,
+        fingerprint: &str,
+        decision: Decision,
+        ttl: Duration,
+    ) -> Result<DateTime<Utc>, StoreError> {
+        self.ensure_dir()?;
+        let mut book = self.load_rulebook()?;
+        let now = Utc::now();
+        book.timed_rules.retain(|_, rule| rule.expires_at > now);
+        let delta = chrono::Duration::from_std(ttl)
+            .unwrap_or_else(|_| chrono::Duration::minutes(30));
+        let expires_at = now + delta;
+        book.timed_rules.insert(
+            fingerprint.to_string(),
+            TimedRule {
+                decision,
+                expires_at,
+            },
+        );
+        let path = self.rules_path();
+        let content = serde_json::to_string_pretty(&book)?;
+        write_atomic(&path, content.as_bytes())?;
+        Ok(expires_at)
+    }
+
     pub fn list_rules(&self) -> Result<Vec<(String, Decision)>, StoreError> {
         let book = self.load_rulebook()?;
         let mut items: Vec<(String, Decision)> = book.rules.into_iter().collect();
@@ -134,9 +188,23 @@ impl IncidentStore {
         Ok(items)
     }
 
+    pub fn list_timed_rules(&self) -> Result<Vec<(String, TimedRule)>, StoreError> {
+        let book = self.load_rulebook()?;
+        let now = Utc::now();
+        let mut items: Vec<(String, TimedRule)> = book
+            .timed_rules
+            .into_iter()
+            .filter(|(_, rule)| rule.expires_at > now)
+            .collect();
+        items.sort_by(|a, b| a.0.cmp(&b.0));
+        Ok(items)
+    }
+
     pub fn revoke_rule(&self, fingerprint: &str) -> Result<bool, StoreError> {
         let mut book = self.load_rulebook()?;
-        let removed = book.rules.remove(fingerprint).is_some();
+        let removed_perm = book.rules.remove(fingerprint).is_some();
+        let removed_timed = book.timed_rules.remove(fingerprint).is_some();
+        let removed = removed_perm || removed_timed;
         if removed {
             self.ensure_dir()?;
             let path = self.rules_path();
@@ -213,5 +281,67 @@ mod tests {
             store.lookup_rule("path:/.ssh/").unwrap(),
             Some(Decision::AlwaysAllow)
         );
+    }
+
+    #[test]
+    fn timed_rule_allows_until_expiry_and_can_be_revoked() {
+        let dir = TempDir::new().unwrap();
+        let store = IncidentStore::new(dir.path());
+
+        let expires = store
+            .save_timed_rule(
+                "ai:obfuscation_or_entropy",
+                Decision::AllowFor30Min,
+                ALLOW_FOR_30_MIN_TTL,
+            )
+            .unwrap();
+        assert!(expires > Utc::now());
+        assert_eq!(
+            store.lookup_rule("ai:obfuscation_or_entropy").unwrap(),
+            Some(Decision::AllowFor30Min)
+        );
+        assert_eq!(store.list_timed_rules().unwrap().len(), 1);
+
+        assert!(store.revoke_rule("ai:obfuscation_or_entropy").unwrap());
+        assert_eq!(store.lookup_rule("ai:obfuscation_or_entropy").unwrap(), None);
+    }
+
+    #[test]
+    fn expired_timed_rule_is_ignored() {
+        let dir = TempDir::new().unwrap();
+        let store = IncidentStore::new(dir.path());
+        store.ensure_dir().unwrap();
+
+        let expired_json = serde_json::json!({
+            "rules": {},
+            "timed_rules": {
+                "ai:obfuscation_or_entropy": {
+                    "decision": "allow_for_30_min",
+                    "expires_at": "2020-01-01T00:00:00Z"
+                }
+            }
+        });
+        fs::write(store.rules_path(), expired_json.to_string()).unwrap();
+
+        assert_eq!(store.lookup_rule("ai:obfuscation_or_entropy").unwrap(), None);
+        assert!(store.list_timed_rules().unwrap().is_empty());
+    }
+
+    #[test]
+    fn legacy_rulebook_without_timed_rules_loads_cleanly() {
+        let dir = TempDir::new().unwrap();
+        let store = IncidentStore::new(dir.path());
+        store.ensure_dir().unwrap();
+        fs::write(
+            store.rules_path(),
+            r#"{"rules":{"path:/.ssh/":"always_allow"}}"#,
+        )
+        .unwrap();
+
+        assert_eq!(
+            store.lookup_rule("path:/.ssh/").unwrap(),
+            Some(Decision::AlwaysAllow)
+        );
+        assert!(store.list_timed_rules().unwrap().is_empty());
     }
 }

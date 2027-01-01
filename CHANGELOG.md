@@ -2,6 +2,13 @@
 
 All notable changes to Anti-AI Scam are documented here.
 
+## [0.2.0] - 2027-01-01
+
+### Added
+- **30-minute timed allow (`AllowFor30Min`)**: Added a temporary 30-minute allow decision persisted per incident fingerprint in `~/.anti-ai-scam/rules.json` with automatic expiry, backwards-compatible rulebook loading, and `anti-ai-scam rules list|revoke` support.
+- **macOS Alert UI**: Added `Allow 30m` button to `AntiAIScamApp` floating alert panel and `Allow 30 min` option to the native `osascript` fallback dialog.
+- **macOS Kernel-Mode & PF Firewall**: Real-time Apple Endpoint Security (`eslogger`) stream support in `anti-ai-scam-daemon --kernel-mode` and macOS Packet Filter (`pf`) telemetry block anchor commands (`anti-ai-scam pf generate|apply|clear|status`).
+
 ## [0.1.0] - 2026-12-31
 
 ### Added

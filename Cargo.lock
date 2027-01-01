@@ -72,7 +72,7 @@ dependencies = [
 
 [[package]]
 name = "anti-ai-scam-cli"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "anti-ai-scam-core",
  "clap",
@@ -83,7 +83,7 @@ dependencies = [
 
 [[package]]
 name = "anti-ai-scam-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "chrono",
  "regex",
@@ -97,7 +97,7 @@ dependencies = [
 
 [[package]]
 name = "anti-ai-scam-daemon"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "anti-ai-scam-core",
  "clap",
