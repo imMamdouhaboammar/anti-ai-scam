@@ -78,6 +78,17 @@ A lightweight proxy for CLI tools and Electron apps honoring `HTTP_PROXY` / `HTT
 - **Payload secret scanning**: Inspects outbound plain-HTTP requests and returns `403 Forbidden` when credentials are detected.
 - **Per-tunnel upload metering**: Tracks outbound bytes in real time across HTTPS `CONNECT` tunnels and interrupts streams exceeding configured thresholds.
 
+![Security Gate reporting a 2 MiB HTTPS upload to play.googleapis.com](assets/screenshots/upload-spike.png)
+
+The proxy measured the number of bytes sent through the tunnel. The **88/100** score is a local risk estimate. The alert alone cannot establish that the upload contained source code.
+
+<details>
+<summary>View the risk assessment and all five response options</summary>
+
+![Risk assessment with Block & Kill, Block, Allow Once, Allow 30m and Always Allow](assets/screenshots/risk-score.png)
+
+</details>
+
 ### Background Process Guardian
 A low-overhead macOS daemon monitoring desktop AI applications (`claude`, `cursor`, `windsurf`, `codex`, `copilot`, `aider`, `cline`, `antigravity`, `chatgpt`, `ollama`, and custom signatures).
 
@@ -255,6 +266,10 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
-## Media\n\n[Brand artwork, social preview and macOS screenshots](assets/README.md)\n\n## License
+## Media
+
+[Brand artwork, social preview and macOS screenshots](assets/README.md)
+
+## License
 
 Released under the [MIT License](LICENSE).
