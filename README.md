@@ -1,8 +1,12 @@
 <div align="center">
 
-<img src="assets/brand/hero.jpg" width="100%" alt="Anti-AI Scam: a local firewall for AI agents on macOS" />
+# Don't let AI fu*k your machine
 
-[![CI](https://github.com/imMamdouhaboammar/anti-ai-scam/actions/workflows/ci.yml/badge.svg)](https://github.com/imMamdouhaboammar/anti-ai-scam/actions/workflows/ci.yml)
+**A local macOS firewall that pauses runaway AI agents before your secrets leave the box**
+
+<img src="assets/brand/hero.jpg" width="100%" alt="NOPE: a local firewall for AI agents on macOS" />
+
+[![CI](https://github.com/imMamdouhaboammar/nope/actions/workflows/ci.yml/badge.svg)](https://github.com/imMamdouhaboammar/nope/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-111111.svg)](LICENSE)
 [![Platform: macOS 14+](https://img.shields.io/badge/macOS-14%2B-111111.svg)](#requirements)
 [![Core: Rust](https://img.shields.io/badge/Core-Rust-111111.svg)](#architecture)
@@ -16,7 +20,7 @@
 
 AI coding agents and desktop apps run with broad local privileges: read access to source repositories, shell execution, environment variables, SSH keys, and persistent outbound connections. When an agent starts uploading unexpected payloads or contacting analytics endpoints in the background, developers typically have zero visibility and no way to intervene before data leaves the machine.
 
-**Anti-AI Scam** monitors AI processes, tool calls, and outbound traffic locally on macOS. When anomalous behavior is detected, it pauses the action, surfaces a redacted incident report with an on-device risk score, and waits for your explicit decision: **Block**, **Block & Kill**, **Allow Once**, **Allow 30 min**, or **Always Allow**.
+**NOPE** monitors AI processes, tool calls, and outbound traffic locally on macOS. When anomalous behavior is detected, it pauses the action, surfaces a redacted incident report with an on-device risk score, and waits for your explicit decision: **Block**, **Block & Kill**, **Allow Once**, **Allow 30 min**, or **Always Allow**.
 
 ---
 
@@ -39,7 +43,7 @@ The analyzer flagged a string in the command as a possible secret. A high-entrop
 
 ```mermaid
 flowchart LR
-    A["AI agent or desktop app"] -->|"tool call / shell command / traffic"| B["Anti-AI Scam"]
+    A["AI agent or desktop app"] -->|"tool call / shell command / traffic"| B["NOPE"]
     B --> C{"Anomaly detected?"}
     C -->|"No"| D["Proceed normally"]
     C -->|"Yes"| E["Pause action / SIGSTOP process"]
@@ -96,7 +100,7 @@ A low-overhead macOS daemon monitoring desktop AI applications (`claude`, `curso
 - **Socket and file auditing**: Correlates open remote hosts and sensitive file descriptors via `lsof`.
 - **Process suspension**: Freezes offending processes (`SIGSTOP`) while awaiting user review, then resumes (`SIGCONT`) or terminates (`SIGTERM`).
 - **Kernel-mode Endpoint Security (`--kernel-mode`)**: Streams real-time `open` and `exec` events from Apple's `/usr/bin/eslogger` (requires `sudo` and Full Disk Access) instead of polling.
-- **Kernel Packet Filter (`anti-ai-scam pf`)**: Resolves blocked telemetry domains and generates/applies a macOS `/etc/pf.anchors/com.anti-ai-scam` anchor to drop telemetry packets at the kernel level even for apps that ignore `HTTP_PROXY`.
+- **Kernel Packet Filter (`nope pf`)**: Resolves blocked telemetry domains and generates/applies a macOS `/etc/pf.anchors/com.nope` anchor to drop telemetry packets at the kernel level even for apps that ignore `HTTP_PROXY`.
 - **Clean lifecycle**: Handles `SIGINT` and `SIGTERM` gracefully and manages `daemon.pid`.
 
 ### On-Device AI Threat Analysis
@@ -117,45 +121,59 @@ Scores every incident locally before rendering the alert popup.
 
 ## Quick Start
 
-```bash
-git clone https://github.com/imMamdouhaboammar/anti-ai-scam.git
-cd anti-ai-scam
+### Homebrew (Recommended)
 
-# Build release binaries and package "dist/Anti-AI Scam.app"
+Install `NOPE.app`, `nope`, and `nope-daemon` without needing Rust or Swift:
+
+```bash
+brew install --cask --no-quarantine imMamdouhaboammar/tap/nope
+nope init
+open -a NOPE
+```
+
+> **Note on Gatekeeper**: Release builds are currently unsigned, so `--no-quarantine` skips the first-launch macOS quarantine prompt until Apple Developer ID signing and notarization are enabled.
+
+### Build from Source
+
+```bash
+git clone https://github.com/imMamdouhaboammar/nope.git
+cd nope
+
+# Build release binaries and package "dist/NOPE.app"
 ./scripts/package-app.sh
 
 # Initialize default policy and state directories
-./target/release/anti-ai-scam init
+./target/release/nope init
 
 # Launch the menu bar application
-open "dist/Anti-AI Scam.app"
+open "dist/NOPE.app"
 
 # Verify the alert pipeline end-to-end
-./target/release/anti-ai-scam test-alert
+./target/release/nope test-alert
 ```
 
 Enable the enforcement layers:
 
 ```bash
 # 1. Install Claude Code PreToolUse hook and print the optional zsh preexec hook
-./target/release/anti-ai-scam install-hooks
+./target/release/nope install-hooks
 
 # 2. Start the local inspection proxy
-./target/release/anti-ai-scam proxy --listen 127.0.0.1:8899 &
+./target/release/nope proxy --listen 127.0.0.1:8899 &
 export HTTP_PROXY=http://127.0.0.1:8899
 export HTTPS_PROXY=http://127.0.0.1:8899
 
 # 3. Start the background daemon
-./target/release/anti-ai-scam-daemon &
+./target/release/nope-daemon &
 ```
 
 Run the daemon automatically at login via `launchd`:
 
 ```bash
-./target/release/anti-ai-scam launch-agent \
-  --daemon-bin "$PWD/target/release/anti-ai-scam-daemon" \
-  > ~/Library/LaunchAgents/com.anti-ai-scam.daemon.plist
-launchctl load ~/Library/LaunchAgents/com.anti-ai-scam.daemon.plist
+./target/release/nope launch-agent \
+  --daemon-bin "$PWD/target/release/nope-daemon" \
+  > ~/Library/LaunchAgents/com.nope.daemon.plist
+launchctl load ~/Library/LaunchAgents/com.nope.daemon.plist
 ```
 
 ---
@@ -164,18 +182,18 @@ launchctl load ~/Library/LaunchAgents/com.anti-ai-scam.daemon.plist
 
 | Command | Description |
 |---|---|
-| `anti-ai-scam init` | Create `~/.config/anti-ai-scam/policy.toml` and `~/.anti-ai-scam/` |
-| `anti-ai-scam hook <agent>` | Inspect a tool call from stdin (or `--command` / `--file`); exits `2` when blocked |
-| `anti-ai-scam install-hooks` | Install Claude Code `PreToolUse` hook and print the `zsh` hook snippet |
-| `anti-ai-scam proxy [--listen ADDR]` | Start the local HTTP/HTTPS `CONNECT` inspection proxy |
-| `anti-ai-scam status` | Show UI socket status, policy path, rule count, and recent events |
-| `anti-ai-scam report [--limit N]` | Display incident history with AI risk scores and recorded decisions |
-| `anti-ai-scam rules list` | List persisted `AlwaysAllow` / `Block` rules and active `AllowFor30Min` entries |
-| `anti-ai-scam rules revoke <fp>` | Remove a saved rule by fingerprint |
-| `anti-ai-scam rules clear` | Delete all persisted rules |
-| `anti-ai-scam pf generate \| apply \| clear \| status` | Generate, load, flush, or inspect the macOS kernel `pf` telemetry anchor |
-| `anti-ai-scam launch-agent --daemon-bin PATH` | Emit a `launchd` plist for `anti-ai-scam-daemon` |
-| `anti-ai-scam test-alert` | Trigger a simulated exfiltration alert |
+| `nope init` | Create `~/.config/nope/policy.toml` and `~/.nope/` |
+| `nope hook <agent>` | Inspect a tool call from stdin (or `--command` / `--file`); exits `2` when blocked |
+| `nope install-hooks` | Install Claude Code `PreToolUse` hook and print the `zsh` hook snippet |
+| `nope proxy [--listen ADDR]` | Start the local HTTP/HTTPS `CONNECT` inspection proxy |
+| `nope status` | Show UI socket status, policy path, rule count, and recent events |
+| `nope report [--limit N]` | Display incident history with AI risk scores and recorded decisions |
+| `nope rules list` | List persisted `AlwaysAllow` / `Block` rules and active `AllowFor30Min` entries |
+| `nope rules revoke <fp>` | Remove a saved rule by fingerprint |
+| `nope rules clear` | Delete all persisted rules |
+| `nope pf generate \| apply \| clear \| status` | Generate, load, flush, or inspect the macOS kernel `pf` telemetry anchor |
+| `nope launch-agent --daemon-bin PATH` | Emit a `launchd` plist for `nope-daemon` |
+| `nope test-alert` | Trigger a simulated exfiltration alert |
 
 All commands accept `--json` for structured output and `--policy <path>` to override the policy file.
 
@@ -183,7 +201,7 @@ All commands accept `--json` for structured output and `--policy <path>` to over
 
 ## Configuration
 
-Policy rules live in `~/.config/anti-ai-scam/policy.toml`:
+Policy rules live in `~/.config/nope/policy.toml`:
 
 ```toml
 upload_spike_bytes = 2097152        # 2 MiB per window triggers review
@@ -209,34 +227,34 @@ ollama_timeout_ms = 2500
 
 ```mermaid
 flowchart TB
-    subgraph CORE ["anti-ai-scam-core (Rust)"]
+    subgraph CORE ["nope-core (Rust)"]
         DET["Detectors: secrets, paths, commands, upload spikes"]
         AI["Local AI analyzer: entropy, evasion, risk scoring"]
         POL["TOML policy loader"]
         STO["Append-only JSONL log + rulebook"]
         IPC["Unix socket IPC (0600)"]
     end
-    CLI["anti-ai-scam CLI: hooks, proxy, rules, reports"] --> CORE
-    DAE["anti-ai-scam-daemon: nettop, lsof, SIGSTOP/SIGCONT"] --> CORE
-    IPC <-->|"~/.anti-ai-scam/ui.sock"| APP["Anti-AI Scam.app (SwiftUI)"]
+    CLI["nope CLI: hooks, proxy, rules, reports"] --> CORE
+    DAE["nope-daemon: nettop, lsof, SIGSTOP/SIGCONT"] --> CORE
+    IPC <-->|"~/.nope/ui.sock"| APP["NOPE.app (SwiftUI)"]
     IPC -.->|"fallback"| OSA["Native macOS dialog (osascript)"]
 ```
 
 | Artifact | Stack | Release Size |
 |---|---|---|
-| `anti-ai-scam` | Rust | ~3.8 MB |
-| `anti-ai-scam-daemon` | Rust | ~3.4 MB |
-| `AntiAIScamApp` | Swift 6 / SwiftUI | ~472 KB |
+| `nope` | Rust | ~3.8 MB |
+| `nope-daemon` | Rust | ~3.4 MB |
+| `NopeApp` | Swift 6 / SwiftUI | ~472 KB |
 
 ---
 
 ## Security Model
 
-- **Zero telemetry**: Anti-AI Scam makes no outbound network requests of its own. Optional LLM enrichment connects exclusively to the endpoint you configure (defaulting to `127.0.0.1:11434`).
+- **Zero telemetry**: NOPE makes no outbound network requests of its own. Optional LLM enrichment connects exclusively to the endpoint you configure (defaulting to `127.0.0.1:11434`).
 - **Secret redaction**: Matched credentials are redacted before logging, displaying, or passing to the local LLM.
-- **Permission isolation**: `~/.anti-ai-scam/` is created with mode `0700` and `ui.sock` with mode `0600` to prevent unauthorized local processes from forging approvals.
-- **Fail-closed defaults**: When no UI is reachable in non-interactive mode (`ANTI_AI_SCAM_NONINTERACTIVE=1`), suspicious actions are blocked.
-- **Auditability**: Every incident and user decision is appended to `~/.anti-ai-scam/incidents.jsonl`.
+- **Permission isolation**: `~/.nope/` is created with mode `0700` and `ui.sock` with mode `0600` to prevent unauthorized local processes from forging approvals.
+- **Fail-closed defaults**: When no UI is reachable in non-interactive mode (`NOPE_NONINTERACTIVE=1`), suspicious actions are blocked.
+- **Auditability**: Every incident and user decision is appended to `~/.nope/incidents.jsonl`.
 
 See [SECURITY.md](SECURITY.md) for vulnerability reporting guidelines.
 
@@ -246,9 +264,9 @@ See [SECURITY.md](SECURITY.md) for vulnerability reporting guidelines.
 
 - **No TLS decryption**: The proxy inspects destination hostnames and encrypted upload volume, not decrypted HTTPS payloads. No root MITM certificate is installed.
 - **Proxy opt-in**: Applications that ignore `HTTP_PROXY` / `HTTPS_PROXY` are monitored only by the background daemon.
-- **Polling interval**: `anti-ai-scam-daemon` polls `nettop` and `lsof` on an interval (default `2000ms`), so extremely short bursts may complete between polls. Kernel-level Endpoint Security and Network Extension support are not yet implemented.
+- **Polling interval**: By default, `nope-daemon` polls `nettop` and `lsof` on an interval (default `2000ms`), so extremely short bursts may complete between polls. Real-time `open`/`exec` streaming is available via `--kernel-mode` using Apple's `/usr/bin/eslogger` CLI (requires `sudo` and Full Disk Access), while a native Endpoint Security System Extension and Network Extension are not yet implemented.
 - **Hook dependency**: Pre-execution blocking requires the target agent to support command hooks.
-- **Unsigned app bundle**: `dist/Anti-AI Scam.app` is unsigned; Gatekeeper prompts on first launch.
+- **Unsigned app bundle**: `dist/NOPE.app` is unsigned; Gatekeeper prompts on first launch.
 
 ---
 
@@ -257,7 +275,7 @@ See [SECURITY.md](SECURITY.md) for vulnerability reporting guidelines.
 ```bash
 cargo test --workspace
 cargo clippy --workspace --all-targets -- -D warnings
-(cd macos/AntiAIScamApp && swift build -c release)
+(cd macos/NopeApp && swift build -c release)
 ```
 
 End-to-end integration tests cover the hook gate (benign pass-through, exfiltration block, `Allow Once` override), the inspection proxy (`CONNECT` telemetry block, secret-in-body block, benign forwarding), and Unix socket IPC decision round trips.

@@ -1,5 +1,5 @@
 name: Bug report
-description: Report a defect in Anti-AI Scam
+description: Report a defect in NOPE
 labels: [bug]
 body:
   - type: textarea

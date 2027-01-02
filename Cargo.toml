@@ -1,16 +1,16 @@
 [workspace]
 resolver = "2"
 members = [
-    "crates/anti-ai-scam-core",
-    "crates/anti-ai-scam-daemon",
-    "crates/anti-ai-scam-cli",
+    "crates/nope-core",
+    "crates/nope-daemon",
+    "crates/nope-cli",
 ]
 
 [workspace.package]
 version = "0.2.0"
 edition = "2021"
 license = "MIT"
-authors = ["Anti-AI Scam Contributors"]
+authors = ["NOPE Contributors"]
 
 [workspace.dependencies]
 serde = { version = "1", features = ["derive"] }

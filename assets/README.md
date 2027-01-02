@@ -1,4 +1,4 @@
-# Anti-AI Scam media
+# NOPE media
 
 ## Product screenshots
 

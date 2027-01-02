@@ -1,4 +1,4 @@
-# Contributing to Anti-AI Scam
+# Contributing to NOPE
 
 Contributions are welcome. Keep changes minimal, tested, and strictly local-first.
 
@@ -17,7 +17,7 @@ Contributions are welcome. Keep changes minimal, tested, and strictly local-firs
 ```bash
 cargo test --workspace
 cargo clippy --workspace --all-targets -- -D warnings
-(cd macos/AntiAIScamApp && swift build)
+(cd macos/NopeApp && swift build)
 ```
 
 4. Ensure new detection rules include both positive (flagged) and negative (benign allowed) test cases.
@@ -25,8 +25,8 @@ cargo clippy --workspace --all-targets -- -D warnings
 
 ## Project Layout
 
-- `crates/anti-ai-scam-core/` — Detectors, local AI threat analyzer, TOML policy, incident store, Unix socket IPC.
-- `crates/anti-ai-scam-daemon/` — macOS `nettop`/`lsof` monitor and `SIGSTOP`/`SIGCONT`/`SIGTERM` guard.
-- `crates/anti-ai-scam-cli/` — `anti-ai-scam` CLI, hook engine, local HTTP/HTTPS proxy, rule management, reporting.
-- `macos/AntiAIScamApp/` — Native SwiftUI menu bar app and floating alert popup.
-- `scripts/package-app.sh` — Release build and `dist/Anti-AI Scam.app` bundler.
+- `crates/nope-core/` — Detectors, local AI threat analyzer, TOML policy, incident store, Unix socket IPC.
+- `crates/nope-daemon/` — macOS `nettop`/`lsof` monitor and `SIGSTOP`/`SIGCONT`/`SIGTERM` guard.
+- `crates/nope-cli/` — `nope` CLI, hook engine, local HTTP/HTTPS proxy, rule management, reporting.
+- `macos/NopeApp/` — Native SwiftUI menu bar app and floating alert popup.
+- `scripts/package-app.sh` — Release build and `dist/NOPE.app` bundler.
