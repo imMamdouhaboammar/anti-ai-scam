@@ -102,7 +102,7 @@ final class UnixSocketServer: @unchecked Sendable {
         }
 
         if msg.type == "ping" {
-            let pong = IpcPongResponse(type: "pong", version: "0.2.0")
+            let pong = IpcPongResponse(type: "pong", version: "0.2.1")
             sendJson(pong, to: fd)
             close(fd)
             return

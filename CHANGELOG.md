@@ -2,10 +2,11 @@
 
 All notable changes to NOPE are documented here.
 
-## [Unreleased]
+## [0.2.1] - 2027-01-02
 
 ### Changed
 - Renamed the tool codename, crates (`nope-core`, `nope-daemon`, `nope-cli`), CLI binary (`nope`), daemon (`nope-daemon`), Swift app (`NOPE.app` / `NopeApp`), config/state paths (`~/.config/nope`, `~/.nope`), env vars (`NOPE_*`), `pf` anchor (`com.nope`), and `launchd` label (`com.nope.daemon`) from `anti-ai-scam` to `NOPE`.
+- Added `--universal` and `--zip` packaging options and GitHub Actions release workflow (`.github/workflows/release.yml`) for Homebrew Cask distribution.
 
 ## [0.2.0] - 2027-01-01
 
